@@ -115,3 +115,13 @@ def scan(url):
 
 def export(w):
     b=io.BytesIO(); w.save(b); return b.getvalue()
+
+def search_web(key,name,area,source='All web'):
+    domains={'IndiaMART':'indiamart.com','Justdial':'justdial.com','Startup India':'startupindia.gov.in','Corporate directories':'thecompanycheck.com OR site:tofler.in'}
+    q=f'"{name}" {area or "Tamil Nadu"} India contact email phone'
+    if source in domains: q+=' site:'+domains[source]
+    r=requests.get('https://serpapi.com/search.json',params={'engine':'google','q':q,'api_key':key,'gl':'in','hl':'en','num':5},timeout=25)
+    if not r.ok: raise RuntimeError(f'Search API HTTP {r.status_code}')
+    data=r.json()
+    if data.get('error'): raise RuntimeError('Search provider returned an error; check key and quota')
+    return [{k:x.get(k,'') for k in ('title','link','snippet')} for x in data.get('organic_results',[])[:5]]
